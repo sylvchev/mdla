@@ -1,6 +1,6 @@
 [project]
 name = "mdla"
-version = "1.0.3"
+version = "1.0.4"
 description = "Multivariate Dictionary Learning Algorithm"
 authors = [
   { name = "Sylvain Chevallier", email = "sylvain.chevallier@universite-paris-saclay.fr" },
