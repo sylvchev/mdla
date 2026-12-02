@@ -50,8 +50,8 @@ The proposed implementation is an adaptation of the work of the following author
 
 ## Dependencies
 
-MDLA requires Python 3.9 to 3.12 and depends on numpy, scipy, scikit-learn and cvxopt.
-matplotlib is used by the examples.
+MDLA requires Python 3.11 or later and depends on numpy, scipy, scikit-learn and joblib.
+The examples also need matplotlib, installed with the development dependencies.
 
 Install the released version from PyPI:
 
