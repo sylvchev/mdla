@@ -84,9 +84,9 @@ X = rng_global.randn(n_samples, n_features, n_dims)
 n_kernels = 8
 dico = MultivariateDictLearning(n_kernels=n_kernels, max_iter=10).fit(X)
 residual, code = multivariate_sparse_encode(X, dico)
-print ('Objective error for each samples is:')
+print("Objective error for each samples is:")
 for i in range(len(residual)):
-    print ('Sample', i, ':', norm(residual[i], 'fro') + len(code[i]))
+    print("Sample", i, ":", norm(residual[i], "fro") + len(code[i]))
 ```
 
 ## <a id="biblio"></a>Bibliography

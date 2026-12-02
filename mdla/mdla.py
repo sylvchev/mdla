@@ -1,4 +1,4 @@
-""" Multivariate dictionary learning"""
+"""Multivariate dictionary learning"""
 # Author: Sylvain Chevallier
 # License: GPL v3
 
@@ -307,12 +307,12 @@ def _multivariate_sparse_encode(X, kernels, n_nonzero_coefs=None, verbose=False)
     n_kernels = len(kernels)
 
     if n_nonzero_coefs > n_kernels:
-        raise ValueError("The sparsity should be less than the " "number of atoms")
+        raise ValueError("The sparsity should be less than the number of atoms")
     if n_nonzero_coefs <= 0:
         raise ValueError("The sparsity should be positive")
 
-    decomposition = list()
-    residual = list()
+    decomposition = []
+    residual = []
     for k in range(n_samples):
         r, d = _multivariate_OMP(X[k, :, :], kernels, n_nonzero_coefs, verbose)
         decomposition.append(d)
@@ -394,8 +394,8 @@ def multivariate_sparse_encode(
         return r, d
 
     # Enter parallel code block
-    residuals = list()
-    decompositions = list()
+    residuals = []
+    decompositions = []
     slices = list(gen_even_slices(n_samples, n_jobs))
 
     if verbose >= 3:
@@ -449,7 +449,7 @@ def reconstruct_from_code(code, dictionary, n_features):
     """
     n_dims = dictionary[0].shape[1]
     n_samples = len(code)
-    signal = list()
+    signal = []
     for i in range(n_samples):
         decomposition = code[i]
         s = np.zeros(shape=(n_features, n_dims))
@@ -623,7 +623,7 @@ def _update_dict(
     if verbose >= 2:
         tstart = time()
 
-    gradients = list()
+    gradients = []
     for c, r in zip(decomposition, residual):
         g = _compute_gradient(dictionary, c, r, learning_rate, random_state, verbose)
         gradients.append(g)

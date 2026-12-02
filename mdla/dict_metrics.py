@@ -104,7 +104,7 @@ def chordal_principal_angles(A, B):
     chordal_principal_angles(A, B) Compute the chordal distance based on
     principal angles.
     Compute the chordal distance based on principal angles between A and B
-    as :math:`d=\sqrt{ \sum_i \sin^2 \theta_i}`
+    as :math:`d=\\sqrt{ \\sum_i \\sin^2 \theta_i}`
     """
     return sqrt(np.sum(np.sin(principal_angles(A, B)) ** 2))
 
@@ -113,7 +113,7 @@ def chordal(A, B):
     """
     chordal(A, B) Compute the chordal distance
     Compute the chordal distance between A and B
-    as d=\sqrt{K - ||\bar{A}^T\bar{B}||_F^2}
+    as d=\\sqrt{K - ||\bar{A}^T\bar{B}||_F^2}
     where K is the rank of A and B, || . ||_F is the Frobenius norm,
     \bar{A} is the orthogonal basis associated with A and the same goes for B.
     """
@@ -137,7 +137,7 @@ def fubini_study(A, B):
     """
     fubini_study(A, B) Compute the Fubini-Study distance
     Compute the Fubini-Study distance based on principal angles between A and B
-    as d=\acos{ \prod_i \theta_i}
+    as d=\acos{ \\prod_i \theta_i}
     """
     if A.shape != B.shape:
         raise ValueError(
@@ -152,7 +152,7 @@ def fubini_study(A, B):
 def binet_cauchy(A, B):
     """Compute the Binet-Cauchy distance
     Compute the Binet-Cauchy distance based on principal angles between A
-    and B with d=\sqrt{ 1 - \prod_i \cos^2 \theta_i}
+    and B with d=\\sqrt{ 1 - \\prod_i \\cos^2 \theta_i}
     """
     theta = principal_angles(A, B)
     return sqrt(1.0 - np.prod(np.cos(theta) ** 2))
@@ -162,7 +162,7 @@ def geodesic(A, B):
     """
     geodesic (A, B) Compute the arc length or geodesic distance
     Compute the arc length or geodesic distance based on principal angles between A
-    and B with d=\sqrt{ \sum_i \theta_i^2}
+    and B with d=\\sqrt{ \\sum_i \theta_i^2}
     """
     theta = principal_angles(A, B)
     return norm(theta)
@@ -423,7 +423,7 @@ def _multivariate_correlation(s, D):
 
 
 def detection_rate(ref, recov, threshold):
-    """Compute the detection rate between reference and recovered dictionaries
+    r"""Compute the detection rate between reference and recovered dictionaries
 
     The reference ref and the recovered recov are univariate or multivariate
     dictionaries. An atom a of the ref dictionary is considered as recovered if
@@ -518,8 +518,8 @@ def beta_dist(D1, D2):
     """Compute the Beta-distance proposed by Skretting and Engan
 
     The beta-distance is:
-    $\beta(D1, D2)=1/(M1+M2)(\sum_j \beta(D1, d^2_j)+\sum_j \beta(D2, d^1_j))$
-    with $\beta(D, x) = arccos(\max_i |d^T_i x|/||x||)$
+    $\beta(D1, D2)=1/(M1+M2)(\\sum_j \beta(D1, d^2_j)+\\sum_j \beta(D2, d^1_j))$
+    with $\beta(D, x) = arccos(\\max_i |d^T_i x|/||x||)$
     as proposed in:
     Karl Skretting and Kjersti Engan,
     Learned dictionaries for sparse image representation: properties and results,

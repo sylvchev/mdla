@@ -1,11 +1,12 @@
 """Dictionary recovering experiment for univariate random dataset"""
+
 import matplotlib.pyplot as plt
 import numpy as np
+from dict_metrics import detection_rate, emd
 from numpy import arange, array, max, min
 from numpy.linalg import norm
 from numpy.random import RandomState, permutation, rand, randint, randn
 
-from dict_metrics import detection_rate, emd
 from mdla import MiniBatchMultivariateDictLearning
 
 
@@ -88,8 +89,8 @@ def _generate_testbed(
     for i in range(len(dico)):
         dico[i] /= norm(dico[i], "fro")
 
-    signals = list()
-    decomposition = list()
+    signals = []
+    decomposition = []
     for _ in range(n_samples):
         s = np.zeros(shape=(n_features, n_dims))
         d = np.zeros(shape=(n_nonzero_coefs, 3))
@@ -120,7 +121,7 @@ n_features = kernel_init_len = 20
 n_nonzero_coefs = 3
 n_kernels, max_iter, n_iter, learning_rate = 50, 10, 3, 1.5
 n_jobs, batch_size = -1, 10
-detect_rate, wasserstein, objective_error = list(), list(), list()
+detect_rate, wasserstein, objective_error = [], [], []
 
 generating_dict, X, code = _generate_testbed(
     kernel_init_len, n_nonzero_coefs, n_kernels, n_samples, n_features, n_dims
@@ -194,9 +195,9 @@ learned_dict2 = MiniBatchMultivariateDictLearning(
     random_state=rng_global,
 )
 learned_dict2.generating_dict = list(generating_dict)
-learned_dict2.wasserstein = list()
-learned_dict2.detect_rate = list()
-learned_dict2.objective_error = list()
+learned_dict2.wasserstein = []
+learned_dict2.detect_rate = []
+learned_dict2.objective_error = []
 
 learned_dict2 = learned_dict2.fit(X)
 
