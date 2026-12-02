@@ -1,4 +1,5 @@
 """Learning dictionary on BCI Competition IV-2a dataset"""
+
 import pickle
 from os import listdir
 from os.path import exists
@@ -25,9 +26,9 @@ def notch(Wn, notchWidth):
 def read_BCI_signals():
     kppath = "../../datasets/BCIcompetition4/"
     lkp = listdir(kppath)
-    sujets = list()
-    classes = list()
-    signals = list()
+    sujets = []
+    classes = []
+    signals = []
 
     preprocessing = True
     decimation = True

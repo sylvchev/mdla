@@ -84,8 +84,8 @@ def _generate_testbed(
     for i in range(len(dico)):
         dico[i] /= norm(dico[i], "fro")
 
-    signals = list()
-    decomposition = list()
+    signals = []
+    decomposition = []
     for _ in range(n_samples):
         s = np.zeros(shape=(n_features, n_dims))
         d = np.zeros(shape=(n_nonzero_coefs, 3))
@@ -117,7 +117,7 @@ n_nonzero_coefs = 3
 n_kernels, max_iter, learning_rate = 50, 10, 1.5
 n_jobs, batch_size = -1, None
 
-iter_time, plot_separator, it_separator = list(), list(), 0
+iter_time, plot_separator, it_separator = [], [], 0
 
 generating_dict, X, code = _generate_testbed(
     kernel_init_len, n_nonzero_coefs, n_kernels, n_samples, n_features, n_dims
@@ -127,7 +127,7 @@ generating_dict, X, code = _generate_testbed(
 print(
     "Processing ",
     max_iter,
-    "iterations in online mode, " "without multiprocessing:",
+    "iterations in online mode, without multiprocessing:",
     end="",
 )
 batch_size, n_jobs = n_samples, 1

@@ -1,13 +1,14 @@
 """Dictionary recovering experiment for univariate random dataset"""
+
 import pickle
 from os.path import exists
 
 import matplotlib.pyplot as plt
+from dict_metrics import beta_dist, detection_rate, emd, hausdorff
 from numpy import arange, array, zeros
 from numpy.linalg import norm
 from numpy.random import RandomState, permutation, rand, randint, randn
 
-from dict_metrics import beta_dist, detection_rate, emd, hausdorff
 from mdla import MiniBatchMultivariateDictLearning
 
 
@@ -32,8 +33,8 @@ def _generate_testbed(
     for i in range(len(dico)):
         dico[i] /= norm(dico[i], "fro")
 
-    signals = list()
-    decomposition = list()
+    signals = []
+    decomposition = []
     for _ in range(n_samples):
         s = zeros(shape=(n_features, n_dims))
         d = zeros(shape=(n_nonzero_coefs, 3))
@@ -266,8 +267,8 @@ else:
                 random_state=rng_global,
             )
             d.generating_dict = list(g)
-            d.wc, d.wfs, d.hc, d.hfs = list(), list(), list(), list()
-            d.bd, d.dr99, d.dr97 = list(), list(), list()
+            d.wc, d.wfs, d.hc, d.hfs = [], [], [], []
+            d.bd, d.dr99, d.dr97 = [], [], []
             print("\nExperiment", e + 1, "on", n_experiments)
             d = d.fit(X)
             wc[i, e, :] = array(d.wc)

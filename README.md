@@ -1,7 +1,7 @@
 # MDLA - Multivariate Dictionary Learning Algorithm
 
 [![Build Status](https://github.com/sylvchev/mdla/workflows/Test-and-Lint/badge.svg)](https://github.com/sylvchev/mdla/actions?query=branch%3Amaster)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![codecov](https://codecov.io/gh/sylvchev/mdla/branch/master/graph/badge.svg?token=Vba6g9c5pM)](https://codecov.io/gh/sylvchev/mdla)
 
 ## Dictionary Learning for the multivariate dataset
@@ -50,9 +50,22 @@ The proposed implementation is an adaptation of the work of the following author
 
 ## Dependencies
 
-The only dependencies are scikit-learn, matplotlib, numpy and scipy.
+MDLA requires Python 3.11 or later and depends on numpy, scipy, scikit-learn and joblib.
+The examples also need matplotlib, installed with the development dependencies.
 
-No installation is required.
+Install the released version from PyPI:
+
+```bash
+pip install mdla
+```
+
+For development, clone the repository and use [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync           # create .venv with the package and the dev dependencies
+uv run pytest     # run the tests
+uv run pre-commit install
+```
 
 ## Example
 
@@ -71,9 +84,9 @@ X = rng_global.randn(n_samples, n_features, n_dims)
 n_kernels = 8
 dico = MultivariateDictLearning(n_kernels=n_kernels, max_iter=10).fit(X)
 residual, code = multivariate_sparse_encode(X, dico)
-print ('Objective error for each samples is:')
+print("Objective error for each samples is:")
 for i in range(len(residual)):
-    print ('Sample', i, ':', norm(residual[i], 'fro') + len(code[i]))
+    print("Sample", i, ":", norm(residual[i], "fro") + len(code[i]))
 ```
 
 ## <a id="biblio"></a>Bibliography

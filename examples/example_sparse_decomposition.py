@@ -52,8 +52,8 @@ def _generate_testbed(
     for i in range(len(dico)):
         dico[i] /= norm(dico[i], "fro")
 
-    signals = list()
-    decomposition = list()
+    signals = []
+    decomposition = []
     for _ in range(n_samples):
         s = np.zeros(shape=(n_features, n_dims))
         d = np.zeros(shape=(n_nonzero_coefs, 3))

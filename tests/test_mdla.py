@@ -297,7 +297,7 @@ def test_sparse_multivariate_coder():
 
 
 def TODO_test_shift_invariant_input():
-    dico = list()
+    dico = []
     dico.append(np.array([1, 2, 3, 2, 1]))
 
 
@@ -308,8 +308,8 @@ def _generate_testbed(
     for i in range(len(dico)):
         dico[i] /= np.linalg.norm(dico[i], "fro")
 
-    signals = list()
-    decomposition = list()
+    signals = []
+    decomposition = []
     for _ in range(n_samples):
         s = np.zeros(shape=(n_features, n_dims))
         d = np.zeros(shape=(n_nonzero_coefs, 3))

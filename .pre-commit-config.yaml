@@ -1,43 +1,31 @@
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v3.2.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-      - id: check-yaml
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
       - id: check-added-large-files
+        args: [--maxkb=20480, --enforce-all]
+      - id: check-yaml
       - id: end-of-file-fixer
       - id: trailing-whitespace
       - id: check-case-conflict
       - id: mixed-line-ending
 
-  - repo: https://github.com/psf/black
-    rev: 23.9.1
-    hooks:
-      - id: black
-        language_version: python3.9
-
-  - repo: https://github.com/PyCQA/isort
-    rev: 5.12.0
-    hooks:
-      - id: isort
-
-  - repo: https://github.com/PyCQA/flake8
-    rev: 6.1.0
-    hooks:
-      - id: flake8
-        additional_dependencies:
-          [
-            "flake8-blind-except",
-            "flake8-docstrings",
-            "flake8-bugbear",
-            "flake8-comprehensions",
-            "flake8-docstrings",
-            "flake8-implicit-str-concat",
-            "pydocstyle>=5.0.0",
-          ]
-        exclude: ^docs/ | ^setup\.py$ |
-
   - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v2.2.1
+    rev: v3.1.0
     hooks:
       - id: prettier
         args: [--print-width=90, --prose-wrap=always]

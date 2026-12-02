@@ -9,19 +9,17 @@ atoms.
 """
 
 # Authors: Sylvain Chevallier <sylvain.chevallier@uvsq.fr>
-# License: GPL v3
+# License: BSD-3-Clause
 
 # TODO: add docstring to criteria fonction
 #       verify Fubini-Study scale parameter
 #       verify beta dist behavior, seems like 1-bd
 #       change scale behavior, replace 1-d with d !
 
-import cvxopt as co
-import cvxopt.solvers as solv
 import numpy as np
 import scipy.linalg as sl
+import scipy.sparse as sp
 from numpy import (
-    NaN,
     abs,
     all,
     arccos,
@@ -30,18 +28,19 @@ from numpy import (
     array,
     atleast_2d,
     concatenate,
-    infty,
+    inf,
     max,
     min,
+    nan,
     ones,
     ones_like,
     sqrt,
     trace,
-    unravel_index,
     zeros,
     zeros_like,
 )
 from numpy.linalg import det, norm, svd
+from scipy.optimize import linprog
 
 
 def _kernel_registration(this_kernel, dictionary, g):
@@ -49,7 +48,7 @@ def _kernel_registration(this_kernel, dictionary, g):
     n_kernels = len(dictionary)
     k_max_len = array([i.shape[0] for i in dictionary]).max()
 
-    m_dist = ones((n_kernels, k_max_len - k_len + 1)) * infty
+    m_dist = ones((n_kernels, k_max_len - k_len + 1)) * inf
     m_corr = zeros((n_kernels, k_max_len - k_len + 1))
     for i, kernel in enumerate(dictionary):  # kernel loop
         ks = kernel.shape[0]
@@ -104,7 +103,7 @@ def chordal_principal_angles(A, B):
     chordal_principal_angles(A, B) Compute the chordal distance based on
     principal angles.
     Compute the chordal distance based on principal angles between A and B
-    as :math:`d=\sqrt{ \sum_i \sin^2 \theta_i}`
+    as :math:`d=\\sqrt{ \\sum_i \\sin^2 \theta_i}`
     """
     return sqrt(np.sum(np.sin(principal_angles(A, B)) ** 2))
 
@@ -113,7 +112,7 @@ def chordal(A, B):
     """
     chordal(A, B) Compute the chordal distance
     Compute the chordal distance between A and B
-    as d=\sqrt{K - ||\bar{A}^T\bar{B}||_F^2}
+    as d=\\sqrt{K - ||\bar{A}^T\bar{B}||_F^2}
     where K is the rank of A and B, || . ||_F is the Frobenius norm,
     \bar{A} is the orthogonal basis associated with A and the same goes for B.
     """
@@ -137,7 +136,7 @@ def fubini_study(A, B):
     """
     fubini_study(A, B) Compute the Fubini-Study distance
     Compute the Fubini-Study distance based on principal angles between A and B
-    as d=\acos{ \prod_i \theta_i}
+    as d=\acos{ \\prod_i \theta_i}
     """
     if A.shape != B.shape:
         raise ValueError(
@@ -152,7 +151,7 @@ def fubini_study(A, B):
 def binet_cauchy(A, B):
     """Compute the Binet-Cauchy distance
     Compute the Binet-Cauchy distance based on principal angles between A
-    and B with d=\sqrt{ 1 - \prod_i \cos^2 \theta_i}
+    and B with d=\\sqrt{ 1 - \\prod_i \\cos^2 \theta_i}
     """
     theta = principal_angles(A, B)
     return sqrt(1.0 - np.prod(np.cos(theta) ** 2))
@@ -162,7 +161,7 @@ def geodesic(A, B):
     """
     geodesic (A, B) Compute the arc length or geodesic distance
     Compute the arc length or geodesic distance based on principal angles between A
-    and B with d=\sqrt{ \sum_i \theta_i^2}
+    and B with d=\\sqrt{ \\sum_i \theta_i^2}
     """
     theta = principal_angles(A, B)
     return norm(theta)
@@ -186,7 +185,7 @@ def abs_euclidean(A, B):
     if np.allclose(A, B):
         return 0.0
     else:
-        return sqrt(2.0 * (1.0 - np.abs(A.T.dot(B))))
+        return sqrt(2.0 * (1.0 - np.abs(A.T.dot(B).item())))
 
 
 def euclidean(A, B):
@@ -198,7 +197,7 @@ def euclidean(A, B):
     if np.allclose(A, B):
         return 0.0
     else:
-        return sqrt(2.0 * (1.0 - A.T.dot(B)))
+        return sqrt(2.0 * (1.0 - A.T.dot(B).item()))
 
 
 def _valid_atom_metric(gdist):
@@ -272,9 +271,7 @@ def _compute_gdm(D1, D2, g):
             k_l = Da[i].shape[0]
             # m_dist, m_corr = _kernel_registration(np.concatenate((zeros((np.int(np.floor((max_l-k_l)/2.)), k_dim)), Da[i], zeros((np.int(np.ceil((max_l-k_l)/2.)), k_dim))), axis=0), Dbe, g)
             for j in range(len(Dbe)):
-                gdm[i, j] = m_dist[
-                    j, unravel_index(abs(m_corr[j, :]).argmax(), m_corr[j, :].shape)
-                ]
+                gdm[i, j] = m_dist[j, abs(m_corr[j, :]).argmax()]
     else:
         # all atoms have the same length, no registration
         gdm = zeros((len(D1), len(D2)))
@@ -295,7 +292,7 @@ def hausdorff(D1, D2, gdist, scale=False):
     g = _valid_atom_metric(gdist)
     if g is None:
         print("Unknown ground distance, exiting.")
-        return NaN
+        return nan
     gdm = _compute_gdm(D1, D2, g)
     d = max([max(min(gdm, axis=0)), max(min(gdm, axis=1))])
     if not scale:
@@ -315,7 +312,7 @@ def emd(D1, D2, gdist, scale=False):
     g = _valid_atom_metric(gdist)
     if g is None:
         print("Unknown ground distance, exiting.")
-        return NaN
+        return nan
     # if gdist == "chordal":
     #     g = chordal
     # elif gdist == "chordal_principal_angles":
@@ -334,7 +331,7 @@ def emd(D1, D2, gdist, scale=False):
     #     g = euclidean
     # else:
     #     print 'Unknown ground distance, exiting.'
-    #     return NaN
+    #     return nan
 
     # # Do we need a registration? If kernel do not have the same shape, yes
     # if not np.all(np.array([i.shape[0] for i in D1+D2]) == D1[0].shape[0]):
@@ -369,26 +366,23 @@ def emd(D1, D2, gdist, scale=False):
     #             gdm[i,j] = g(D1[i], D2[j])
     gdm = _compute_gdm(D1, D2, g)
 
-    c = co.matrix(gdm.flatten(order="F"))
-    G1 = co.spmatrix([], [], [], (len(D1), len(D1) * len(D2)))
-    G2 = co.spmatrix([], [], [], (len(D2), len(D1) * len(D2)))
-    G3 = co.spmatrix(-1.0, range(len(D1) * len(D2)), range(len(D1) * len(D2)))
-    for i in range(len(D1)):
-        for j in range(len(D2)):
-            k = j + (i * len(D2))
-            G1[i, k] = 1.0
-            G2[j, k] = 1.0
-    G = co.sparse([G1, G2, G3])
-    h1 = co.matrix(1.0 / len(D1), (len(D1), 1))
-    h2 = co.matrix(1.0 / len(D2), (len(D2), 1))
-    h3 = co.spmatrix([], [], [], (len(D1) * len(D2), 1))
-    h = co.matrix([h1, h2, h3])
-    A = co.matrix(1.0, (1, len(D1) * len(D2)))
-    b = co.matrix([1.0])
-
-    co.solvers.options["show_progress"] = False
-    sol = solv.lp(c, G, h, A, b)
-    d = sol["primal objective"]
+    # Transport plan x[i * n2 + j] >= 0 with total mass 1, row sums <= 1/n1
+    # and column sums <= 1/n2.
+    n1, n2 = len(D1), len(D2)
+    A_ub = sp.vstack(
+        [sp.kron(sp.eye(n1), np.ones((1, n2))), sp.kron(np.ones((1, n1)), sp.eye(n2))]
+    )
+    b_ub = np.concatenate([np.full(n1, 1.0 / n1), np.full(n2, 1.0 / n2)])
+    sol = linprog(
+        gdm.flatten(order="F"),
+        A_ub=A_ub,
+        b_ub=b_ub,
+        A_eq=np.ones((1, n1 * n2)),
+        b_eq=[1.0],
+    )
+    if not sol.success:
+        raise RuntimeError(f"EMD linear program failed: {sol.message}")
+    d = sol.fun
 
     if not scale:
         return d
@@ -423,7 +417,7 @@ def _multivariate_correlation(s, D):
 
 
 def detection_rate(ref, recov, threshold):
-    """Compute the detection rate between reference and recovered dictionaries
+    r"""Compute the detection rate between reference and recovered dictionaries
 
     The reference ref and the recovered recov are univariate or multivariate
     dictionaries. An atom a of the ref dictionary is considered as recovered if
@@ -518,8 +512,8 @@ def beta_dist(D1, D2):
     """Compute the Beta-distance proposed by Skretting and Engan
 
     The beta-distance is:
-    $\beta(D1, D2)=1/(M1+M2)(\sum_j \beta(D1, d^2_j)+\sum_j \beta(D2, d^1_j))$
-    with $\beta(D, x) = arccos(\max_i |d^T_i x|/||x||)$
+    $\beta(D1, D2)=1/(M1+M2)(\\sum_j \beta(D1, d^2_j)+\\sum_j \beta(D2, d^1_j))$
+    with $\beta(D, x) = arccos(\\max_i |d^T_i x|/||x||)$
     as proposed in:
     Karl Skretting and Kjersti Engan,
     Learned dictionaries for sparse image representation: properties and results,
