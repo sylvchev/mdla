@@ -67,6 +67,24 @@ uv run pytest     # run the tests
 uv run pre-commit install
 ```
 
+### Releasing
+
+Pull requests are squash-merged, so their titles must follow
+[Conventional Commits](https://www.conventionalcommits.org/) (checked by the CI). To
+release what was merged since the last version:
+
+```bash
+git switch -c release/next origin/master
+uv run cz bump --get-next            # feat → minor, breaking change → major, fix → patch
+uv run cz bump --yes                 # version, uv.lock, CITATION.cff, CHANGELOG.md, commit
+git tag -d "v$(uv version --short)"  # the tag is created on master by the release workflow
+git push -u origin release/next
+gh pr create --fill                  # title: "bump: version X → Y"
+```
+
+Review the changelog in the pull request, then squash-merge it: the release workflow
+publishes to PyPI and creates the tag and the GitHub release, which Zenodo archives.
+
 ## Example
 
 A straightforward example is:
