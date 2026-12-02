@@ -1,6 +1,6 @@
 """Multivariate dictionary learning"""
 # Author: Sylvain Chevallier
-# License: GPL v3
+# License: BSD-3-Clause
 
 import itertools
 import sys

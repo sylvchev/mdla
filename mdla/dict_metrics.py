@@ -9,7 +9,7 @@ atoms.
 """
 
 # Authors: Sylvain Chevallier <sylvain.chevallier@uvsq.fr>
-# License: GPL v3
+# License: BSD-3-Clause
 
 # TODO: add docstring to criteria fonction
 #       verify Fubini-Study scale parameter
