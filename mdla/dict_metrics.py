@@ -21,7 +21,6 @@ import cvxopt.solvers as solv
 import numpy as np
 import scipy.linalg as sl
 from numpy import (
-    NaN,
     abs,
     all,
     arccos,
@@ -30,14 +29,14 @@ from numpy import (
     array,
     atleast_2d,
     concatenate,
-    infty,
+    inf,
     max,
     min,
+    nan,
     ones,
     ones_like,
     sqrt,
     trace,
-    unravel_index,
     zeros,
     zeros_like,
 )
@@ -49,7 +48,7 @@ def _kernel_registration(this_kernel, dictionary, g):
     n_kernels = len(dictionary)
     k_max_len = array([i.shape[0] for i in dictionary]).max()
 
-    m_dist = ones((n_kernels, k_max_len - k_len + 1)) * infty
+    m_dist = ones((n_kernels, k_max_len - k_len + 1)) * inf
     m_corr = zeros((n_kernels, k_max_len - k_len + 1))
     for i, kernel in enumerate(dictionary):  # kernel loop
         ks = kernel.shape[0]
@@ -186,7 +185,7 @@ def abs_euclidean(A, B):
     if np.allclose(A, B):
         return 0.0
     else:
-        return sqrt(2.0 * (1.0 - np.abs(A.T.dot(B))))
+        return sqrt(2.0 * (1.0 - np.abs(A.T.dot(B).item())))
 
 
 def euclidean(A, B):
@@ -198,7 +197,7 @@ def euclidean(A, B):
     if np.allclose(A, B):
         return 0.0
     else:
-        return sqrt(2.0 * (1.0 - A.T.dot(B)))
+        return sqrt(2.0 * (1.0 - A.T.dot(B).item()))
 
 
 def _valid_atom_metric(gdist):
@@ -272,9 +271,7 @@ def _compute_gdm(D1, D2, g):
             k_l = Da[i].shape[0]
             # m_dist, m_corr = _kernel_registration(np.concatenate((zeros((np.int(np.floor((max_l-k_l)/2.)), k_dim)), Da[i], zeros((np.int(np.ceil((max_l-k_l)/2.)), k_dim))), axis=0), Dbe, g)
             for j in range(len(Dbe)):
-                gdm[i, j] = m_dist[
-                    j, unravel_index(abs(m_corr[j, :]).argmax(), m_corr[j, :].shape)
-                ]
+                gdm[i, j] = m_dist[j, abs(m_corr[j, :]).argmax()]
     else:
         # all atoms have the same length, no registration
         gdm = zeros((len(D1), len(D2)))
@@ -295,7 +292,7 @@ def hausdorff(D1, D2, gdist, scale=False):
     g = _valid_atom_metric(gdist)
     if g is None:
         print("Unknown ground distance, exiting.")
-        return NaN
+        return nan
     gdm = _compute_gdm(D1, D2, g)
     d = max([max(min(gdm, axis=0)), max(min(gdm, axis=1))])
     if not scale:
@@ -315,7 +312,7 @@ def emd(D1, D2, gdist, scale=False):
     g = _valid_atom_metric(gdist)
     if g is None:
         print("Unknown ground distance, exiting.")
-        return NaN
+        return nan
     # if gdist == "chordal":
     #     g = chordal
     # elif gdist == "chordal_principal_angles":
@@ -334,7 +331,7 @@ def emd(D1, D2, gdist, scale=False):
     #     g = euclidean
     # else:
     #     print 'Unknown ground distance, exiting.'
-    #     return NaN
+    #     return nan
 
     # # Do we need a registration? If kernel do not have the same shape, yes
     # if not np.all(np.array([i.shape[0] for i in D1+D2]) == D1[0].shape[0]):

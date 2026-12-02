@@ -201,7 +201,7 @@ def _multivariate_OMP(signal, dictionary, n_nonzero_coefs=None, verbose=False):
         # Update decomposition coefficients
         v = np.array(selected_list.dot(selected_atom.flatten()), ndmin=2)
         b = np.array(Ainv[0:atoms_in_estimate, 0:atoms_in_estimate].dot(v.T), ndmin=2)
-        vb = v.dot(b)
+        vb = v.dot(b).item()
         if np.allclose(vb, 1.0):
             beta = 0.0
         else:

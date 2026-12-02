@@ -1,4 +1,4 @@
-from numpy import NaN, allclose, arange, concatenate, ones, zeros
+from numpy import allclose, arange, concatenate, nan, ones, zeros
 from numpy.linalg import norm
 from numpy.random import randn
 from numpy.testing import assert_almost_equal, assert_equal, assert_raises
@@ -95,7 +95,7 @@ def test_kernel_registration():
 
 def test_unknown_metric():
     for m in [hausdorff, emd]:
-        assert m(dm, dm, "inexistant_metric") is NaN
+        assert m(dm, dm, "inexistant_metric") is nan
 
 
 def test_inhomogeneous_dims():
