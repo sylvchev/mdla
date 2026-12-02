@@ -17,6 +17,7 @@ authors = [
 ]
 readme = "README.md"
 license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 keywords = ["sparse decomposition", "dictionary learning", "multivariate signal", "eeg"]
 classifiers = [
   "Intended Audience :: Developers",
