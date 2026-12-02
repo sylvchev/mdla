@@ -16,10 +16,9 @@ atoms.
 #       verify beta dist behavior, seems like 1-bd
 #       change scale behavior, replace 1-d with d !
 
-import cvxopt as co
-import cvxopt.solvers as solv
 import numpy as np
 import scipy.linalg as sl
+import scipy.sparse as sp
 from numpy import (
     abs,
     all,
@@ -41,6 +40,7 @@ from numpy import (
     zeros_like,
 )
 from numpy.linalg import det, norm, svd
+from scipy.optimize import linprog
 
 
 def _kernel_registration(this_kernel, dictionary, g):
@@ -366,26 +366,23 @@ def emd(D1, D2, gdist, scale=False):
     #             gdm[i,j] = g(D1[i], D2[j])
     gdm = _compute_gdm(D1, D2, g)
 
-    c = co.matrix(gdm.flatten(order="F"))
-    G1 = co.spmatrix([], [], [], (len(D1), len(D1) * len(D2)))
-    G2 = co.spmatrix([], [], [], (len(D2), len(D1) * len(D2)))
-    G3 = co.spmatrix(-1.0, range(len(D1) * len(D2)), range(len(D1) * len(D2)))
-    for i in range(len(D1)):
-        for j in range(len(D2)):
-            k = j + (i * len(D2))
-            G1[i, k] = 1.0
-            G2[j, k] = 1.0
-    G = co.sparse([G1, G2, G3])
-    h1 = co.matrix(1.0 / len(D1), (len(D1), 1))
-    h2 = co.matrix(1.0 / len(D2), (len(D2), 1))
-    h3 = co.spmatrix([], [], [], (len(D1) * len(D2), 1))
-    h = co.matrix([h1, h2, h3])
-    A = co.matrix(1.0, (1, len(D1) * len(D2)))
-    b = co.matrix([1.0])
-
-    co.solvers.options["show_progress"] = False
-    sol = solv.lp(c, G, h, A, b)
-    d = sol["primal objective"]
+    # Transport plan x[i * n2 + j] >= 0 with total mass 1, row sums <= 1/n1
+    # and column sums <= 1/n2.
+    n1, n2 = len(D1), len(D2)
+    A_ub = sp.vstack(
+        [sp.kron(sp.eye(n1), np.ones((1, n2))), sp.kron(np.ones((1, n1)), sp.eye(n2))]
+    )
+    b_ub = np.concatenate([np.full(n1, 1.0 / n1), np.full(n2, 1.0 / n2)])
+    sol = linprog(
+        gdm.flatten(order="F"),
+        A_ub=A_ub,
+        b_ub=b_ub,
+        A_eq=np.ones((1, n1 * n2)),
+        b_eq=[1.0],
+    )
+    if not sol.success:
+        raise RuntimeError(f"EMD linear program failed: {sol.message}")
+    d = sol.fun
 
     if not scale:
         return d
