@@ -50,9 +50,22 @@ The proposed implementation is an adaptation of the work of the following author
 
 ## Dependencies
 
-The only dependencies are scikit-learn, matplotlib, numpy and scipy.
+MDLA requires Python 3.9 to 3.12 and depends on numpy, scipy, scikit-learn and cvxopt.
+matplotlib is used by the examples.
 
-No installation is required.
+Install the released version from PyPI:
+
+```bash
+pip install mdla
+```
+
+For development, clone the repository and use [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync           # create .venv with the package and the dev dependencies
+uv run pytest     # run the tests
+uv run pre-commit install
+```
 
 ## Example
 
