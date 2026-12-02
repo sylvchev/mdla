@@ -10,9 +10,6 @@ jobs:
   test-and-lint:
     name: test-py-${{ matrix.python_version }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write # Codecov upload with OIDC, no token secret needed
     strategy:
       fail-fast: true
       matrix:
@@ -45,5 +42,5 @@ jobs:
           files: ./coverage.xml
           flags: unittests
           name: codecov-umbrella
-          use_oidc: true
+          token: ${{ secrets.CODECOV_TOKEN }}
           verbose: true
