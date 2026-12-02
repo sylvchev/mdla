@@ -52,3 +52,11 @@ ignore = ["E501", "B905"]  # B905: adding zip(strict=) would change behavior
 [tool.ruff.lint.isort]
 known-first-party = ["mdla"]
 lines-after-imports = 2
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "uv" # [project].version and uv.lock
+tag_format = "v$version"
+version_files = ["CITATION.cff:^version"]
+update_changelog_on_bump = true
+changelog_start_rev = "v1.0.4" # older commits are not conventional

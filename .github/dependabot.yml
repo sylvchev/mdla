@@ -4,3 +4,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    commit-message: # conventional PR titles, checked by pr_title.yml
+      prefix: "chore"
+      include: "scope"
