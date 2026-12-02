@@ -1,6 +1,6 @@
 [project]
 name = "mdla"
-version = "1.0.3"
+version = "1.0.4"
 description = "Multivariate Dictionary Learning Algorithm"
 authors = [
   { name = "Sylvain Chevallier", email = "sylvain.chevallier@universite-paris-saclay.fr" },
@@ -28,6 +28,7 @@ Documentation = "http://github.com/sylvchev/mdla"
 
 [dependency-groups]
 dev = [
+  "commitizen>=4.20.1",
   "matplotlib>=3.8",  # examples
   "pre-commit>=4",
   "pytest>=8",
@@ -52,3 +53,11 @@ ignore = ["E501", "B905"]  # B905: adding zip(strict=) would change behavior
 [tool.ruff.lint.isort]
 known-first-party = ["mdla"]
 lines-after-imports = 2
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "uv" # [project].version and uv.lock
+tag_format = "v$version"
+version_files = ["CITATION.cff:^version"]
+update_changelog_on_bump = true
+changelog_start_rev = "v1.0.4" # older commits are not conventional

@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  release:
+    # Runs when a release PR is merged: its squash commit is "bump: version A → B (#N)"
+    if: startsWith(github.event.head_commit.message, 'bump:')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write # tag and GitHub release
+      id-token: write # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Build
+        run: uv build
+
+      - name: Publish to PyPI
+        # --check-url skips files already on PyPI, so the job can be re-run
+        run: uv publish --check-url https://pypi.org/simple/
+
+      - name: Create the tag and the GitHub release (archived by Zenodo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(uv version --short)
+          awk -v h="## v$VERSION " 'index($0, h) == 1 {f = 1; next} /^## / {f = 0} f' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
