@@ -7,3 +7,9 @@ updates:
     commit-message: # conventional PR titles, checked by pr_title.yml
       prefix: "chore"
       include: "scope"
+  - package-ecosystem: "github-actions" # keeps the SHA-pinned actions up to date
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
