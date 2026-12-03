@@ -1,3 +1,5 @@
 **/.DS_STORE
 **/__pycache__
 .venv/
+.coverage
+coverage.xml

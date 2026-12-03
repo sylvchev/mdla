@@ -54,6 +54,9 @@ ignore = ["E501", "B905"]  # B905: adding zip(strict=) would change behavior
 known-first-party = ["mdla"]
 lines-after-imports = 2
 
+[tool.pytest.ini_options]
+filterwarnings = ["error::DeprecationWarning"] # catch numpy/scipy deprecations early
+
 [tool.commitizen]
 name = "cz_conventional_commits"
 version_provider = "uv" # [project].version and uv.lock
